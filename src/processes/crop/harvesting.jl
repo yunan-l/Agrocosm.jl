@@ -160,6 +160,17 @@ function terminate_failed_crop!(crop,
         output.annual.yield,
         output.annual.yield_from_previous_sowing_year,
         output.annual.yield_from_current_sowing_year,
+        output.annual.season_gpp,
+        output.annual.season_lai_days,
+        output.annual.season_length,
+        output.annual.season_water_deficit,
+        output.annual.season_evapotranspiration,
+        output.annual.harvest_aboveground_carbon,
+        output.annual.active_gpp,
+        output.annual.active_lai_days,
+        output.annual.active_length,
+        output.annual.active_water_deficit,
+        output.annual.active_evapotranspiration,
         crop_prognostic(crop).carbon.biomass,
         crop_prognostic(crop).carbon.storage,
         crop_prognostic(crop).carbon.leaf,
@@ -188,6 +199,12 @@ function terminate_failed_crop!(crop,
         output.crop.yield,
         output.crop.yield_from_previous_sowing_year,
         output.crop.yield_from_current_sowing_year,
+        output.crop.season_gpp,
+        output.crop.season_lai_days,
+        output.crop.season_length,
+        output.crop.season_water_deficit,
+        output.crop.season_evapotranspiration,
+        output.crop.harvest_aboveground_carbon,
         output.calendar.harvest_date,
         output.calendar.harvesting_year,
         output_row,
@@ -209,6 +226,17 @@ end
     annual_yield::AbstractVector{T},
     annual_previous_sowing_yield::AbstractVector{T},
     annual_current_sowing_yield::AbstractVector{T},
+    annual_season_gpp::AbstractVector{T},
+    annual_season_lai_days::AbstractVector{T},
+    annual_season_length::AbstractVector{T},
+    annual_season_water_deficit::AbstractVector{T},
+    annual_season_evapotranspiration::AbstractVector{T},
+    annual_harvest_aboveground_carbon::AbstractVector{T},
+    active_gpp::AbstractVector{T},
+    active_lai_days::AbstractVector{T},
+    active_length::AbstractVector{T},
+    active_water_deficit::AbstractVector{T},
+    active_evapotranspiration::AbstractVector{T},
     biomass::AbstractVector{T},
     storage_carbon::AbstractVector{T},
     leaf_carbon::AbstractVector{T},
@@ -237,6 +265,12 @@ end
     output_yield::AbstractMatrix{T},
     output_previous_sowing_yield::AbstractMatrix{T},
     output_current_sowing_yield::AbstractMatrix{T},
+    output_season_gpp::AbstractMatrix{T},
+    output_season_lai_days::AbstractMatrix{T},
+    output_season_length::AbstractMatrix{T},
+    output_season_water_deficit::AbstractMatrix{T},
+    output_season_evapotranspiration::AbstractMatrix{T},
+    output_harvest_aboveground_carbon::AbstractMatrix{T},
     output_harvest_date::AbstractMatrix{S},
     output_harvesting_year::AbstractMatrix{S},
     output_row::Integer,
@@ -257,6 +291,18 @@ end
         else
             annual_current_sowing_yield[cell] += max(crop_yield[cell], zero(T))
         end
+        annual_season_gpp[cell] = active_gpp[cell]
+        annual_season_lai_days[cell] = active_lai_days[cell]
+        annual_season_length[cell] = active_length[cell]
+        annual_season_water_deficit[cell] = active_water_deficit[cell]
+        annual_season_evapotranspiration[cell] = active_evapotranspiration[cell]
+        annual_harvest_aboveground_carbon[cell] =
+            max(crop_yield[cell] + aboveground_carbon, zero(T))
+        active_gpp[cell] = zero(T)
+        active_lai_days[cell] = zero(T)
+        active_length[cell] = zero(T)
+        active_water_deficit[cell] = zero(T)
+        active_evapotranspiration[cell] = zero(T)
         harvest_date[cell] = S(day)
         # A failed stand can have a negative mobile pool after respiration.
         # Keep that deficit in the net crop-removal term instead of routing a
@@ -328,10 +374,28 @@ end
                 (output_harvest_date[annual_output_row, cell] = S(day))
             size(output_harvesting_year, 1) != 0 &&
                 (output_harvesting_year[annual_output_row, cell] = one(S))
+            size(output_season_gpp, 1) != 0 &&
+                (output_season_gpp[annual_output_row, cell] = annual_season_gpp[cell])
+            size(output_season_lai_days, 1) != 0 &&
+                (output_season_lai_days[annual_output_row, cell] = annual_season_lai_days[cell])
+            size(output_season_length, 1) != 0 &&
+                (output_season_length[annual_output_row, cell] = annual_season_length[cell])
+            size(output_season_water_deficit, 1) != 0 &&
+                (output_season_water_deficit[annual_output_row, cell] = annual_season_water_deficit[cell])
+            size(output_season_evapotranspiration, 1) != 0 &&
+                (output_season_evapotranspiration[annual_output_row, cell] = annual_season_evapotranspiration[cell])
+            size(output_harvest_aboveground_carbon, 1) != 0 &&
+                (output_harvest_aboveground_carbon[annual_output_row, cell] = annual_harvest_aboveground_carbon[cell])
         end
         annual_yield[cell] = zero(T)
         annual_previous_sowing_yield[cell] = zero(T)
         annual_current_sowing_yield[cell] = zero(T)
+        annual_season_gpp[cell] = zero(T)
+        annual_season_lai_days[cell] = zero(T)
+        annual_season_length[cell] = zero(T)
+        annual_season_water_deficit[cell] = zero(T)
+        annual_season_evapotranspiration[cell] = zero(T)
+        annual_harvest_aboveground_carbon[cell] = zero(T)
         harvest_date[cell] = zero(S)
     end
     # Keep only failure events in the live state so the second residue-routing
@@ -414,12 +478,12 @@ end
         else
             annual_current_sowing_yield[cell] += max(crop_yield[cell], zero(T))
         end
-        annual_season_gpp[cell] += active_gpp[cell]
-        annual_season_lai_days[cell] += active_lai_days[cell]
-        annual_season_length[cell] += active_length[cell]
-        annual_season_water_deficit[cell] += active_water_deficit[cell]
-        annual_season_evapotranspiration[cell] += active_evapotranspiration[cell]
-        annual_harvest_aboveground_carbon[cell] +=
+        annual_season_gpp[cell] = active_gpp[cell]
+        annual_season_lai_days[cell] = active_lai_days[cell]
+        annual_season_length[cell] = active_length[cell]
+        annual_season_water_deficit[cell] = active_water_deficit[cell]
+        annual_season_evapotranspiration[cell] = active_evapotranspiration[cell]
+        annual_harvest_aboveground_carbon[cell] =
             storage_carbon[cell] + aboveground_carbon
         active_gpp[cell] = zero(T)
         active_lai_days[cell] = zero(T)

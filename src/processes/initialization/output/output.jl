@@ -13,12 +13,12 @@ mutable struct CropOutput{A, I, M}
     yield::A               # Last harvest's storage-organ carbon in each calendar year (gC m⁻² yr⁻¹).
     yield_from_previous_sowing_year::A # Harvested this year from the prior year's sowing (gC m⁻²).
     yield_from_current_sowing_year::A  # Harvested this year from this year's sowing (gC m⁻²).
-    season_gpp::A          # Harvest-season cumulative gross primary production (gC m⁻²).
-    season_lai_days::A     # Harvest-season cumulative LAI (m² leaf m⁻² ground day).
-    season_length::A       # Active crop days from sowing through the day before harvest (day).
-    season_water_deficit::A # Harvest-season cumulative crop water deficit (% day).
-    season_evapotranspiration::A # Harvest-season total ET (mm).
-    harvest_aboveground_carbon::A # Live above-ground crop carbon immediately before harvest (gC m⁻²).
+    season_gpp::A          # Last harvest season's cumulative gross primary production (gC m⁻²).
+    season_lai_days::A     # Last harvest season's cumulative LAI (m² leaf m⁻² ground day).
+    season_length::A       # Active crop days in the last harvested season (day).
+    season_water_deficit::A # Last harvest season's cumulative crop water deficit (% day).
+    season_evapotranspiration::A # Last harvest season's total ET (mm).
+    harvest_aboveground_carbon::A # Live above-ground crop carbon before the last harvest (gC m⁻²).
     vegetation_carbon::M   # Daily leaf/root/pool/storage carbon stocks (gC m⁻²).
     vegetation_nitrogen::M # Daily leaf/root/pool/storage nitrogen contents (gN m⁻²).
     fphu::A                # Fraction of potential heat units accumulated (0–1+).

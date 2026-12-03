@@ -187,6 +187,12 @@ function test_last_harvest_yield(device)
             residue_fraction = device(fill(0.6f0, 4))
 
             copyto!(crop.state.carbon.storage, Float32[11, 7, 0, 0])
+            copyto!(crop.state.carbon.leaf, Float32[2, 3, 0, 0])
+            copyto!(crop.state.carbon.pool, Float32[4, 5, 0, 0])
+            for field in (:active_gpp, :active_lai_days, :active_length,
+                          :active_water_deficit, :active_evapotranspiration)
+                copyto!(getproperty(output.annual, field), Float32[21, 17, 0, 0])
+            end
             copyto!(crop.state.phenology.growing_days, Int32[120, 90, 0, 0])
             copyto!(crop.state.phenology.harvesting, Bool[true, true, false, false])
             crop.state.phenology.harvesting_previous .= false
@@ -197,6 +203,12 @@ function test_last_harvest_yield(device)
             @test Array(output.annual.yield_from_current_sowing_year) == Float32[0, 7, 0, 0]
 
             copyto!(crop.state.carbon.storage, Float32[5, 0, 9, 0])
+            copyto!(crop.state.carbon.leaf, Float32[1, 0, 6, 0])
+            copyto!(crop.state.carbon.pool, Float32[2, 0, 7, 0])
+            for field in (:active_gpp, :active_lai_days, :active_length,
+                          :active_water_deficit, :active_evapotranspiration)
+                copyto!(getproperty(output.annual, field), Float32[35, 99, 39, 0])
+            end
             copyto!(crop.state.phenology.growing_days, Int32[200, 90, 100, 0])
             copyto!(crop.state.phenology.harvesting_previous, Bool[false, true, false, false])
             copyto!(crop.state.phenology.harvesting, Bool[true, true, true, false])
@@ -215,6 +227,13 @@ function test_last_harvest_yield(device)
                 reshape(Float32[11, 0, 0, 0], 1, :)
             @test Array(output.crop.yield_from_current_sowing_year) ==
                 reshape(Float32[5, 7, 9, 0], 1, :)
+            for field in (:season_gpp, :season_lai_days, :season_length,
+                          :season_water_deficit, :season_evapotranspiration)
+                @test Array(getproperty(output.crop, field)) ==
+                    reshape(Float32[35, 17, 39, 0], 1, :)
+            end
+            @test Array(output.crop.harvest_aboveground_carbon) ==
+                reshape(Float32[8, 15, 22, 0], 1, :)
             @test Array(output.calendar.harvest_date) == reshape(Int32[300, 90, 300, 0], 1, :)
             @test all(iszero, Array(output.annual.yield))
             @test all(iszero, Array(output.annual.yield_from_previous_sowing_year))
@@ -233,12 +252,22 @@ function test_last_harvest_yield(device)
             residue_fraction = device(fill(0.6f0, 2))
 
             copyto!(crop.state.carbon.storage, Float32[11, 13])
+            for field in (:active_gpp, :active_lai_days, :active_length,
+                          :active_water_deficit, :active_evapotranspiration)
+                copyto!(getproperty(output.annual, field), Float32[11, 13])
+            end
             crop.state.phenology.harvesting .= true
             crop.state.phenology.harvesting_previous .= false
             crop.state.phenology.is_growing .= Int32(1)
             harvest_crop!(state, state, output, residue_fraction, 90; output_row = 1)
 
             copyto!(crop.state.carbon.storage, Float32[3, -2])
+            crop.state.carbon.leaf .= 0.0f0
+            crop.state.carbon.pool .= 0.0f0
+            for field in (:active_gpp, :active_lai_days, :active_length,
+                          :active_water_deficit, :active_evapotranspiration)
+                copyto!(getproperty(output.annual, field), Float32[5, 7])
+            end
             crop.state.phenology.harvesting .= false
             crop.state.phenology.is_growing .= Int32(1)
             if failure_day == 365
@@ -261,6 +290,13 @@ function test_last_harvest_yield(device)
                 zeros(Float32, 1, 2)
             @test Array(output.crop.yield_from_current_sowing_year) ==
                 reshape(Float32[14, 13], 1, :)
+            for field in (:season_gpp, :season_lai_days, :season_length,
+                          :season_water_deficit, :season_evapotranspiration)
+                @test Array(getproperty(output.crop, field)) ==
+                    reshape(Float32[5, 7], 1, :)
+            end
+            @test Array(output.crop.harvest_aboveground_carbon) ==
+                reshape(Float32[3, 0], 1, :)
             @test Array(output.calendar.harvest_date) == fill(Int32(failure_day), 1, 2)
             @test all(iszero, Array(output.annual.yield))
             @test all(iszero, Array(crop.state.carbon.storage))
